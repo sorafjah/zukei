@@ -553,7 +553,7 @@ function renderQ() {
   stopAnim();
   const pr = SES.probs ? SES.probs[SES.idx] : null;
   const m = pr ? pr.m : SES.mode === 'mix' ? MIX_ORDER[SES.idx % 3] : SES.mode;
-  $('#q-title').innerHTML = pr ? 'プリント ' + KANA[SES.idx] + ' ・ ' + MODE_NAME[m] + '<span class="lv">' + SES.code.code + '</span>'
+  $('#q-title').innerHTML = pr ? 'プリント ' + (SES.idx + 1) + ' ・ ' + MODE_NAME[m] + '<span class="lv">' + SES.code.code + '</span>'
     : (SES.mode === 'mix' ? '3つとも ・ ' : '') + MODE_NAME[m] + '<span class="lv">' + lvText() + '</span>';
   $('#q-prog').textContent = (SES.idx + 1) + ' / ' + SES.total;
   const fb = $('#q-feedback'); fb.hidden = true; fb.innerHTML = '';
@@ -1720,9 +1720,7 @@ ruby rt{font-size:.5em}
 .code svg{width:20mm;height:20mm}
 .code b{font-size:13pt;letter-spacing:.05em}
 .q{flex:1;display:grid;grid-template-columns:86mm 1fr;grid-template-rows:auto 1fr;column-gap:4mm;padding:2mm 0;min-height:0}
-.p{grid-column:1/3;line-height:2;display:grid;grid-template-columns:auto 1fr;column-gap:3mm;align-items:start}
-.kmark{display:block;width:15mm;height:15mm;margin-top:.5mm}
-.cut{border-top:.25mm dotted #555;height:0;margin:0 -2mm}
+.p{grid-column:1/3;line-height:2;display:grid;grid-template-columns:auto 1fr;column-gap:3mm}
 .fig{justify-content:flex-start!important}
 .fig>svg.ovfig{width:64mm;margin-top:2mm}
 .fig{display:flex;align-items:center;justify-content:center;min-height:0}
@@ -1755,13 +1753,11 @@ function sheetHTML(c, probs, withAns, forFile) {
   const qr = qrSvg(APP_URL + '#p' + c.code.replace('-', ''));
   const head = `<header class="head"><div class="hleft"><div class="title" contenteditable="true">${R('重{かさ}ねる 折{お}る 数{かぞ}える プリント')}</div><div class="name">なまえ</div></div>` +
     `<div class="code">${qr}<div>${R('問題{もんだい}番号{ばんごう}')}<br><b>${c.code}</b><div class="note">${R(qr ? 'QRコードを 読{よ}みこむと、<br>ヒントと 答{こた}えが 見{み}られるよ。' : 'アプリの「プリントの 答{こた}え合{あ}わせ」に 番号{ばんごう}を 入{い}れると、ヒントと 答{こた}えが 見{み}られるよ。')}</div></div></div></header>`;
-  // 4つに 切って つかう：それぞれに 大きな 白ぬきの ア・イ・ウ・エ、あいだに 細い 点線の 切りとり線
-  const bigK = k => `<svg class="kmark" viewBox="0 0 100 100" aria-label="${k}"><text x="50" y="86" text-anchor="middle" font-size="96" font-weight="700" font-family="BIZ UDPGothic,Hiragino Kaku Gothic ProN,Meiryo,sans-serif" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round">${k}</text></svg>`;
-  const qs = papers.map((p, i) => (i ? '<div class="cut"></div>' : '') + `<section class="q"><div class="p">${bigK(KANA[i])}<div><span contenteditable="true">${R(p.prompt)}</span><br>こたえ（　　　　　）</div></div>` +
+  const qs = papers.map((p, i) => `<section class="q"><div class="p"><b>${i + 1}</b><div><span contenteditable="true">${R(p.prompt)}</span><br>こたえ（　　　　　）</div></div>` +
     `<div class="fig">${p.fig.map(e => e.outerHTML).join('')}</div>` +
     `<div class="ch">${p.choices.map((e, j) => `<div><span class="k">${KANA[j]}</span>${e.outerHTML}</div>`).join('')}</div></section>`).join('');
   const ansPage = withAns ? `<div class="page"><header class="head"><div class="title">こたえ</div><div class="code"><div>${R('問題{もんだい}番号{ばんごう}')}<br><b>${c.code}</b></div></div></header>` +
-    `<table class="ans-table">${papers.map((p, i) => `<tr><td>${KANA[i]}${R('の 紙{かみ}')}</td><td>${R('こたえ')}　${KANA[p.ans]}${p.num ? '（' + p.num + 'こ）' : ''}</td></tr>`).join('')}</table>` +
+    `<table class="ans-table">${papers.map((p, i) => `<tr><td>${i + 1}</td><td>${KANA[p.ans]}${p.num ? '（' + p.num + 'こ）' : ''}</td></tr>`).join('')}</table>` +
     `<p style="margin-top:8mm;line-height:2">${R('とき方{かた}は、アプリの「プリントの 答{こた}え合{あ}わせ」で 問題{もんだい}番号{ばんごう}を 入{い}れるか、QRコードを 読{よ}みこむと 見{み}られるよ。')}</p></div>` : '';
   const toolbar = forFile ? `<div class="toolbar"><button type="button" onclick="window.print()">${R('印刷{いんさつ}する')}</button><span>${R('問題{もんだい}の 文{ぶん}は、クリックすると なおせます。')}</span></div>` : '';
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>重ねる折る数える プリント ${c.code}</title>` +
@@ -1837,7 +1833,7 @@ function openReview(code) {
   list.appendChild(H('p', { class: 'ans-lead' }, R('見{み}たい 問題{もんだい}を えらんでね。')));
   const grid = H('div', { class: 'review-grid' });
   probs.forEach((pr, i) => {
-    const b = H('button', { class: 'mode-card review-card', type: 'button' }, '<span class="mode-name">' + KANA[i] + '</span><span class="mode-desc">' + R(MODE_NAME[pr.m]) + '</span>');
+    const b = H('button', { class: 'mode-card review-card', type: 'button' }, '<span class="mode-name">' + (i + 1) + '</span><span class="mode-desc">' + R(MODE_NAME[pr.m]) + '</span>');
     b.addEventListener('click', () => { unlockAudio(); startReview(c, probs, i); });
     grid.appendChild(b);
   });
