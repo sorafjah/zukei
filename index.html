@@ -1062,6 +1062,16 @@ const Origami = (() => {
     return bits;
   }
   function rdiff(a, b) { let c = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) c++; return c; }
+  // 紙を 90度ずつ まわした ときの 形（まわして 同じに なるものを 選択肢に 入れないため）
+  function rotRasters(r) {
+    const out = []; let cur = r;
+    for (let k = 0; k < 3; k++) {
+      let n = '';
+      for (let j = 0; j < NR; j++) for (let i = 0; i < NR; i++) n += cur[(NR - 1 - i) * NR + j];
+      out.push(n); cur = n;
+    }
+    return out;
+  }
 
   function gen(level, count) {
     let fallback = null;
@@ -1087,10 +1097,11 @@ const Origami = (() => {
       const hard = shuffle(cands.filter(c => c.why === 'orient' || c.why === 'side'));
       const mid = shuffle(cands.filter(c => ['position', 'perp', 'mirror'].includes(c.why)));
       const easy = cands.filter(c => c.why === 'missing');
-      const picked = []; const rs = [rc];
+      const picked = []; const rs = [rc]; const rots = rotRasters(rc);
       for (const c of hard.concat(mid, easy)) {
         const r = raster(c.h);
         if (rs.some(x => rdiff(x, r) < 10)) continue;
+        if (rots.some(x => rdiff(x, r) < 10)) continue;
         rs.push(r); picked.push(c); if (picked.length === 3) break;
       }
       if (picked.length < 3) continue;
